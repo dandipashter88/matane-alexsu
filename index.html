@@ -1,0 +1,459 @@
+```react
+import React, { useState, useEffect } from 'react';
+import { 
+  Printer, 
+  Plus, 
+  Trash2, 
+  Calculator, 
+  User, 
+  School, 
+  PlusCircle, 
+  FileText, 
+  Wand2, 
+  Sparkles, 
+  Zap,
+  GraduationCap,
+  BookOpen,
+  Microscope,
+  Palette,
+  Atom,
+  Globe,
+  Palette as Paint,
+  Upload,
+  X,
+  Image as ImageIcon,
+  Download
+} from 'lucide-react';
+
+// Main App Component
+const App = () => {
+  // --- State Management ---
+  const [teacherInfo, setTeacherInfo] = useState({
+    name: 'Jane Doe',
+    employeeId: 'EDU-7R2K',
+    department: 'Science',
+    designation: 'Senior Teacher',
+    monthYear: 'October 2026',
+    payDate: '2026-10-31',
+    accountNumber: 'XXXX-XXXX-1234'
+  });
+
+  const [earnings, setEarnings] = useState([
+    { id: 1, label: 'Basic Salary', amount: 3500 },
+    { id: 2, label: 'Housing Allowance', amount: 500 },
+    { id: 3, label: 'Teacher Premium Allowance', amount: 300 },
+    { id: 4, label: 'Transport Allowance', amount: 200 },
+  ]);
+
+  const [deductions, setDeductions] = useState([
+    { id: 1, label: 'Income Tax', amount: 450 },
+    { id: 2, label: 'Provident Fund', amount: 150 },
+    { id: 3, label: 'Health Insurance', amount: 80 },
+  ]);
+
+  const [schoolInfo, setSchoolInfo] = useState({
+    name: 'Springfield High School',
+    address: '123 Education Lane, Knowledge City',
+    contact: '+1 555-0123',
+    logoType: 'graduation',
+    logoColor: '#2563eb',
+    customLogo: null 
+  });
+
+  const [isExporting, setIsExporting] = useState(false);
+
+  // --- Dynamic Script Loading for html2canvas ---
+  useEffect(() => {
+    const script = document.createElement('script');
+    script.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
+    script.async = true;
+    document.head.appendChild(script);
+    return () => {
+      document.head.removeChild(script);
+    };
+  }, []);
+
+  // --- Components ---
+  const SchoolLogo = ({ type, color, size = 48, customLogo }) => {
+    if (customLogo) {
+      return (
+        <img 
+          src={customLogo} 
+          alt="School Logo" 
+          style={{ width: size, height: size, objectFit: 'contain' }}
+        />
+      );
+    }
+    const props = { size, color, strokeWidth: 1.5 };
+    switch (type) {
+      case 'book': return <BookOpen {...props} />;
+      case 'microscope': return <Microscope {...props} />;
+      case 'atom': return <Atom {...props} />;
+      case 'globe': return <Globe {...props} />;
+      case 'art': return <Paint {...props} />;
+      default: return <GraduationCap {...props} />;
+    }
+  };
+
+  // --- Randomizers ---
+  const generateRandomID = () => {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let result = 'EDU-';
+    for (let i = 0; i < 4; i++) {
+      result += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    setTeacherInfo(prev => ({ ...prev, employeeId: result }));
+  };
+
+  const generateRandomDepartment = () => {
+    const depts = [
+      'Mathematics', 'Science', 'English Literature', 'History', 
+      'Physical Education', 'Computer Science', 'Fine Arts', 
+      'Performing Arts', 'Special Education', 'Foreign Languages',
+      'Geography', 'Economics', 'Psychology'
+    ];
+    const randomDept = depts[Math.floor(Math.random() * depts.length)];
+    setTeacherInfo(prev => ({ ...prev, department: randomDept }));
+  };
+
+  const generateRandom2026Date = () => {
+    const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+    const randomMonthIdx = Math.floor(Math.random() * 12);
+    const randomDay = Math.floor(Math.random() * 5) + 25; 
+    const monthNum = String(randomMonthIdx + 1).padStart(2, '0');
+    setTeacherInfo(prev => ({
+      ...prev,
+      monthYear: `${months[randomMonthIdx]} 2026`,
+      payDate: `2026-${monthNum}-${String(randomDay).padStart(2, '0')}`
+    }));
+  };
+
+  const generateRandomEarnings = () => {
+    const baseSalaries = [3200, 3500, 4200, 4800, 5100, 5500];
+    const possibleAllowances = [
+      { label: 'Housing Allowance', min: 400, max: 800 },
+      { label: 'Transport Allowance', min: 150, max: 300 },
+      { label: 'Department Head Stipend', min: 300, max: 600 },
+      { label: 'Special Ed. Premium', min: 200, max: 500 },
+      { label: 'Grade Level Lead', min: 250, max: 400 },
+      { label: 'Research Grant', min: 500, max: 1200 },
+      { label: 'Classroom Supply Reimb.', min: 50, max: 150 }
+    ];
+    const newEarnings = [{ id: 1, label: 'Basic Salary', amount: baseSalaries[Math.floor(Math.random() * baseSalaries.length)] }];
+    const shuffled = [...possibleAllowances].sort(() => 0.5 - Math.random());
+    for (let i = 0; i < 3; i++) {
+      const item = shuffled[i];
+      newEarnings.push({ id: Date.now() + i, label: item.label, amount: Math.floor(Math.random() * (item.max - item.min + 1)) + item.min });
+    }
+    setEarnings(newEarnings);
+  };
+
+  // --- Handlers ---
+  const handleTeacherChange = (e) => setTeacherInfo({ ...teacherInfo, [e.target.name]: e.target.value });
+  const handleSchoolChange = (e) => setSchoolInfo({ ...schoolInfo, [e.target.name]: e.target.value });
+
+  const handleLogoUpload = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => setSchoolInfo({ ...schoolInfo, customLogo: reader.result });
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const clearCustomLogo = () => setSchoolInfo({ ...schoolInfo, customLogo: null });
+
+  const updateEarning = (id, field, value) => setEarnings(earnings.map(e => e.id === id ? { ...e, [field]: value } : e));
+  const addEarning = () => setEarnings([...earnings, { id: Date.now(), label: 'New Allowance', amount: 0 }]);
+  const removeEarning = (id) => setEarnings(earnings.filter(e => e.id !== id));
+
+  const updateDeduction = (id, field, value) => setDeductions(deductions.map(d => d.id === id ? { ...d, [field]: value } : d));
+  const addDeduction = () => setDeductions([...deductions, { id: Date.now(), label: 'New Deduction', amount: 0 }]);
+  const removeDeduction = (id) => setDeductions(deductions.filter(d => d.id !== id));
+
+  const totalEarnings = earnings.reduce((acc, curr) => acc + (Number(curr.amount) || 0), 0);
+  const totalDeductions = deductions.reduce((acc, curr) => acc + (Number(curr.amount) || 0), 0);
+  const netSalary = totalEarnings - totalDeductions;
+
+  const handlePrint = () => window.print();
+
+  const handleDownloadPNG = async () => {
+    if (typeof window.html2canvas === 'undefined') return;
+    setIsExporting(true);
+    const element = document.getElementById('payslip-to-print');
+    
+    // Create a temporary clone to ensure styles are perfectly captured
+    try {
+      const canvas = await window.html2canvas(element, {
+        scale: 3, // High quality
+        useCORS: true,
+        backgroundColor: '#ffffff',
+        logging: false,
+      });
+      
+      const image = canvas.toDataURL("image/png", 1.0);
+      const link = document.createElement('a');
+      link.download = `Payslip_${teacherInfo.name.replace(/\s+/g, '_')}_${teacherInfo.monthYear.replace(/\s+/g, '_')}.png`;
+      link.href = image;
+      link.click();
+    } catch (err) {
+      console.error("Export failed", err);
+    } finally {
+      setIsExporting(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-50 p-4 md:p-8 font-sans">
+      <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8">
+        
+        {/* --- INPUT PANEL --- */}
+        <div className="lg:col-span-5 space-y-6 print:hidden">
+          {/* School Details */}
+          <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+            <h2 className="text-xl font-bold text-slate-800 mb-6 flex items-center gap-2">
+              <School className="w-5 h-5 text-blue-600" />
+              School Branding
+            </h2>
+            <div className="space-y-4">
+              <input type="text" name="name" value={schoolInfo.name} onChange={handleSchoolChange} placeholder="School Name" className="w-full px-4 py-2 rounded-lg border border-slate-200 focus:ring-2 focus:ring-blue-500 outline-none transition-all" />
+              <textarea name="address" value={schoolInfo.address} onChange={handleSchoolChange} placeholder="School Address" className="w-full px-4 py-2 rounded-lg border border-slate-200 focus:ring-2 focus:ring-blue-500 outline-none transition-all" />
+              
+              <div className="pt-4 border-t border-slate-100">
+                <div className="flex gap-4 mb-6">
+                   <div className="flex-grow">
+                      <label className="flex flex-col items-center justify-center w-full h-24 border-2 border-slate-200 border-dashed rounded-xl cursor-pointer bg-slate-50 hover:bg-slate-100 transition-colors">
+                        <div className="flex flex-col items-center justify-center pt-5 pb-6 text-slate-400">
+                          <Upload className="w-6 h-6 mb-2" />
+                          <p className="text-xs font-medium">Upload custom logo</p>
+                        </div>
+                        <input type="file" className="hidden" accept="image/*" onChange={handleLogoUpload} />
+                      </label>
+                   </div>
+                   {schoolInfo.customLogo && (
+                     <div className="relative group">
+                        <div className="w-24 h-24 rounded-xl border border-slate-200 overflow-hidden bg-white p-2">
+                          <img src={schoolInfo.customLogo} className="w-full h-full object-contain" alt="Preview" />
+                        </div>
+                        <button onClick={clearCustomLogo} className="absolute -top-2 -right-2 p-1 bg-red-500 text-white rounded-full shadow-lg opacity-0 group-hover:opacity-100 transition-opacity"><X className="w-3 h-3" /></button>
+                     </div>
+                   )}
+                </div>
+
+                {!schoolInfo.customLogo && (
+                  <div className="flex flex-wrap gap-3 mb-4">
+                    {['graduation', 'book', 'microscope', 'atom', 'globe', 'art'].map(type => (
+                      <button key={type} onClick={() => setSchoolInfo({...schoolInfo, logoType: type})} className={`p-2 rounded-lg border-2 transition-all ${schoolInfo.logoType === type ? 'border-blue-600 bg-blue-50' : 'border-slate-100 hover:border-slate-200'}`}>
+                        <SchoolLogo type={type} color={schoolInfo.logoType === type ? '#2563eb' : '#64748b'} size={24} />
+                      </button>
+                    ))}
+                  </div>
+                )}
+                
+                <div className="flex items-center gap-3">
+                  <div className="flex-grow flex items-center gap-2 px-3 py-2 rounded-lg border border-slate-200">
+                    <Paint className="w-4 h-4 text-slate-400" />
+                    <input type="color" name="logoColor" value={schoolInfo.logoColor} onChange={handleSchoolChange} className="w-8 h-8 rounded cursor-pointer bg-transparent border-none" />
+                    <span className="text-sm font-mono text-slate-600">{schoolInfo.logoColor}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Teacher Information */}
+          <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+            <h2 className="text-xl font-bold text-slate-800 mb-6 flex items-center gap-2"><User className="w-5 h-5 text-blue-600" /> Teacher Info</h2>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="col-span-2">
+                <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Full Name</label>
+                <input type="text" name="name" value={teacherInfo.name} onChange={handleTeacherChange} className="w-full px-4 py-2 rounded-lg border border-slate-200 mt-1" />
+              </div>
+              <div>
+                <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Employee ID</label>
+                <div className="flex gap-1 mt-1">
+                  <input type="text" name="employeeId" value={teacherInfo.employeeId} onChange={handleTeacherChange} className="w-full px-4 py-2 rounded-lg border border-slate-200" />
+                  <button onClick={generateRandomID} className="p-2 bg-blue-50 text-blue-600 rounded-lg hover:bg-blue-100"><Wand2 className="w-4 h-4" /></button>
+                </div>
+              </div>
+              <div>
+                <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Department</label>
+                <div className="flex gap-1 mt-1">
+                  <input type="text" name="department" value={teacherInfo.department} onChange={handleTeacherChange} className="w-full px-4 py-2 rounded-lg border border-slate-200" />
+                  <button onClick={generateRandomDepartment} className="p-2 bg-indigo-50 text-indigo-600 rounded-lg hover:bg-indigo-100"><Wand2 className="w-4 h-4" /></button>
+                </div>
+              </div>
+              <div className="col-span-2 grid grid-cols-2 gap-4">
+                <div>
+                  <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Pay Period</label>
+                  <input type="text" name="monthYear" value={teacherInfo.monthYear} onChange={handleTeacherChange} className="w-full px-4 py-2 rounded-lg border border-slate-200 mt-1" />
+                </div>
+                <div>
+                  <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Pay Date</label>
+                  <div className="flex gap-1 mt-1">
+                    <input type="date" name="payDate" value={teacherInfo.payDate} onChange={handleTeacherChange} className="w-full px-4 py-2 rounded-lg border border-slate-200" />
+                    <button onClick={generateRandom2026Date} className="p-2 bg-purple-50 text-purple-600 rounded-lg hover:bg-purple-100"><Sparkles className="w-4 h-4" /></button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Financials */}
+          <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+            <div className="flex justify-between items-center mb-6">
+              <h2 className="text-xl font-bold text-slate-800 flex items-center gap-2"><PlusCircle className="w-5 h-5 text-green-600" /> Earnings</h2>
+              <button onClick={generateRandomEarnings} className="p-1.5 bg-green-50 text-green-600 rounded-lg hover:bg-green-100"><Zap className="w-4 h-4" /></button>
+            </div>
+            <div className="space-y-3">
+              {earnings.map(item => (
+                <div key={item.id} className="flex gap-2 items-center">
+                  <input type="text" value={item.label} onChange={(e) => updateEarning(item.id, 'label', e.target.value)} className="flex-grow px-3 py-1.5 rounded-lg border border-slate-200 text-sm" />
+                  <input type="number" value={item.amount} onChange={(e) => updateEarning(item.id, 'amount', e.target.value)} className="w-24 px-3 py-1.5 rounded-lg border border-slate-200 text-sm text-right font-mono" />
+                  <button onClick={() => removeEarning(item.id)} className="text-slate-400 hover:text-red-500"><Trash2 className="w-4 h-4" /></button>
+                </div>
+              ))}
+              <button onClick={addEarning} className="w-full py-2 border-2 border-dashed border-slate-100 rounded-lg text-slate-400 hover:border-blue-200 hover:text-blue-500 transition-all text-xs font-bold">+ ADD ALLOWANCE</button>
+            </div>
+          </div>
+        </div>
+
+        {/* --- PREVIEW PANEL --- */}
+        <div className="lg:col-span-7">
+          <div className="sticky top-8 space-y-4">
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 print:hidden">
+              <h3 className="text-slate-500 font-medium tracking-wide">Live Preview</h3>
+              <div className="flex flex-wrap gap-2">
+                <button 
+                  onClick={handleDownloadPNG}
+                  disabled={isExporting}
+                  className="bg-emerald-600 hover:bg-emerald-700 disabled:bg-emerald-300 text-white px-5 py-2.5 rounded-xl flex items-center gap-2 shadow-lg shadow-emerald-100 transition-all active:scale-95"
+                >
+                  {isExporting ? <RefreshCw className="w-4 h-4 animate-spin" /> : <ImageIcon className="w-4 h-4" />}
+                  Download PNG
+                </button>
+                <button 
+                  onClick={handlePrint}
+                  className="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-xl flex items-center gap-2 shadow-lg shadow-blue-100 transition-all active:scale-95"
+                >
+                  <Printer className="w-4 h-4" />
+                  Print PDF
+                </button>
+              </div>
+            </div>
+
+            {/* THE PAYSLIP */}
+            <div className="bg-white shadow-xl rounded-lg overflow-hidden border border-slate-200 print:shadow-none print:border-none print:m-0" id="payslip-to-print">
+              <div className="h-2 w-full" style={{backgroundColor: schoolInfo.logoColor}}></div>
+              <div className="p-8 md:p-12 space-y-8">
+                {/* Header */}
+                <div className="flex justify-between items-start border-b border-slate-100 pb-8">
+                  <div className="flex gap-6 items-center">
+                    <div className="p-4 rounded-2xl flex items-center justify-center shadow-inner bg-slate-50">
+                      <SchoolLogo type={schoolInfo.logoType} color={schoolInfo.logoColor} size={64} customLogo={schoolInfo.customLogo} />
+                    </div>
+                    <div>
+                      <h1 className="text-3xl font-black text-slate-900 tracking-tight leading-none mb-1">{schoolInfo.name || 'School Name'}</h1>
+                      <p className="text-slate-500 max-w-xs text-sm">{schoolInfo.address}</p>
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <div className="px-4 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest inline-block mb-2 border" style={{color: schoolInfo.logoColor, borderColor: `${schoolInfo.logoColor}40`}}>Official Payslip</div>
+                    <p className="text-slate-400 text-[10px] font-bold uppercase">Fiscal Year 2026</p>
+                  </div>
+                </div>
+
+                {/* Details */}
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-y-6 gap-x-4 bg-slate-50 p-6 rounded-xl border border-slate-100">
+                  {[
+                    { l: 'Teacher Name', v: teacherInfo.name },
+                    { l: 'Employee ID', v: teacherInfo.employeeId },
+                    { l: 'Department', v: teacherInfo.department },
+                    { l: 'Pay Period', v: teacherInfo.monthYear },
+                    { l: 'Designation', v: teacherInfo.designation },
+                    { l: 'Account No', v: teacherInfo.accountNumber },
+                    { l: 'Pay Date', v: teacherInfo.payDate }
+                  ].map((item, idx) => (
+                    <div key={idx}>
+                      <span className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider">{item.l}</span>
+                      <span className="text-slate-900 font-bold text-sm">{item.v || '—'}</span>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Tables */}
+                <div className="grid md:grid-cols-2 gap-12 pt-4">
+                  <div>
+                    <h4 className="font-black text-slate-900 uppercase text-[10px] tracking-widest border-b-2 border-slate-900 pb-2 mb-4 flex justify-between">
+                      <span>Earnings</span><span>Amount</span>
+                    </h4>
+                    <div className="space-y-3">
+                      {earnings.map(e => (
+                        <div key={e.id} className="flex justify-between text-sm"><span className="text-slate-600">{e.label}</span><span className="font-mono font-bold">${Number(e.amount).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span></div>
+                      ))}
+                    </div>
+                    <div className="mt-6 pt-4 border-t border-slate-100 flex justify-between font-black text-sm uppercase">
+                      <span>Total Earnings</span><span>${totalEarnings.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+                    </div>
+                  </div>
+                  <div>
+                    <h4 className="font-black text-slate-900 uppercase text-[10px] tracking-widest border-b-2 border-slate-900 pb-2 mb-4 flex justify-between">
+                      <span>Deductions</span><span>Amount</span>
+                    </h4>
+                    <div className="space-y-3">
+                      {deductions.map(d => (
+                        <div key={d.id} className="flex justify-between text-sm"><span className="text-slate-600">{d.label}</span><span className="font-mono font-bold">${Number(d.amount).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span></div>
+                      ))}
+                    </div>
+                    <div className="mt-6 pt-4 border-t border-slate-100 flex justify-between font-black text-sm uppercase text-red-600">
+                      <span>Total Deductions</span><span>(${totalDeductions.toLocaleString(undefined, { minimumFractionDigits: 2 })})</span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Net Total */}
+                <div className="bg-slate-900 text-white rounded-2xl p-10 flex flex-col md:flex-row justify-between items-center gap-4 relative overflow-hidden">
+                  <div className="absolute right-0 bottom-0 opacity-10 transform translate-x-1/4 translate-y-1/4 scale-150 rotate-12">
+                     {!schoolInfo.customLogo ? <SchoolLogo type={schoolInfo.logoType} color="#ffffff" size={200} /> : <img src={schoolInfo.customLogo} style={{ width: 200, height: 200, filter: 'brightness(0) invert(1)', objectFit: 'contain' }} alt="" />}
+                  </div>
+                  <div className="text-center md:text-left z-10">
+                    <p className="text-slate-400 text-[10px] font-bold uppercase tracking-[0.3em]">Net Salary Payable</p>
+                    <p className="text-[10px] text-slate-500 mt-2 font-mono">FILE_ID: {Math.random().toString(36).substr(2, 8).toUpperCase()}</p>
+                  </div>
+                  <div className="text-5xl font-black tracking-tighter z-10 flex items-center gap-3">
+                    <span className="text-xl font-normal text-slate-500 font-sans">$</span>
+                    {netSalary.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                  </div>
+                </div>
+
+                {/* Footer */}
+                <div className="pt-16 grid grid-cols-2 gap-12 text-center">
+                  <div>
+                    <div className="h-px bg-slate-200 mb-2 mx-auto w-3/4"></div>
+                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Registrar / School Head</span>
+                  </div>
+                  <div>
+                    <div className="h-px bg-slate-200 mb-2 mx-auto w-3/4"></div>
+                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Teacher Acknowledgment</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <style dangerouslySetInnerHTML={{ __html: `
+        @media print {
+          body { background: white !important; margin: 0; padding: 0; }
+          .print\\:hidden { display: none !important; }
+          #payslip-to-print { border: none !important; box-shadow: none !important; width: 100% !important; max-width: none !important; }
+        }
+      `}} />
+    </div>
+  );
+};
+
+export default App;
+
+```
